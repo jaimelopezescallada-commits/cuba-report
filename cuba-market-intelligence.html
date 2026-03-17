@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuba Market Intelligence Report</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --paper: #f5f0e8;
+    --cream: #ede8da;
+    --accent: #c8392b;
+    --gold: #b8912a;
+    --teal: #1a6b6b;
+    --muted: #6b6557;
+    --border: #c8bfaa;
+    --card: #faf7f2;
+    --success: #2a7a4b;
+    --warning: #b8912a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  .masthead {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .masthead::before {
+    content: 'CUBA';
+    position: absolute;
+    font-family: 'Playfair Display', serif;
+    font-size: 28vw;
+    font-weight: 900;
+    color: rgba(255,255,255,0.03);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .masthead-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 60px 40px 50px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .report-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .report-label::before {
+    content: '';
+    width: 32px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 6vw, 72px);
+    font-weight: 900;
+    line-height: 1.0;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: rgba(245,240,232,0.5);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.1em;
+    margin-bottom: 40px;
+  }
+
+  .segments {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+  }
+
+  .segment-badge {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    padding: 6px 16px;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .masthead-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding-top: 24px;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .markets-list {
+    font-size: 13px;
+    color: rgba(245,240,232,0.5);
+  }
+
+  .update-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: rgba(245,240,232,0.5);
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #888;
+    transition: background 0.3s;
+  }
+
+  .status-dot.loading { background: var(--gold); animation: pulse 1s infinite; }
+  .status-dot.live { background: #4caf50; }
+  .status-dot.error { background: var(--accent); }
+
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  /* MAIN */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 60px 40px;
+  }
+
+  /* AI LOADING STATE */
+  .ai-loading {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 60px 40px;
+    text-align: center;
+    margin-bottom: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ai-loading::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: -100%;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    animation: scan 2s infinite;
+  }
+
+  @keyframes scan { to { left: 100%; } }
+
+  .ai-loading-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    margin-bottom: 8px;
+  }
+
+  .ai-loading p {
+    color: rgba(245,240,232,0.5);
+    font-size: 13px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .typing-dots span {
+    animation: blink 1.4s infinite;
+    font-size: 20px;
+    color: var(--gold);
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%,80%,100% { opacity: 0; } 40% { opacity: 1; } }
+
+  /* SECTIONS */
+  .section {
+    margin-bottom: 80px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s, transform 0.6s;
+  }
+
+  .section.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    margin-bottom: 32px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .section-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 11px;
+    color: var(--muted);
+    font-style: italic;
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 3vw, 32px);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .section-tag {
+    margin-left: auto;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  /* KPI GRID */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2px;
+    background: var(--border);
+    margin-bottom: 40px;
+  }
+
+  .kpi-card {
+    background: var(--card);
+    padding: 28px 24px;
+    position: relative;
+  }
+
+  .kpi-card.highlight {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .kpi-card.highlight .kpi-label { color: rgba(245,240,232,0.5); }
+  .kpi-card.highlight .kpi-sub { color: rgba(245,240,232,0.4); }
+
+  .kpi-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 48px;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 8px;
+    letter-spacing: -0.02em;
+  }
+
+  .kpi-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .kpi-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .kpi-change {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    margin-top: 8px;
+  }
+
+  .kpi-change.up { color: var(--success); }
+  .kpi-change.down { color: var(--accent); }
+
+  /* ALERT BANNER */
+  .alert-banner {
+    background: var(--accent);
+    color: white;
+    padding: 20px 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .alert-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .alert-text {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .alert-text strong {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    display: block;
+    margin-bottom: 2px;
+    opacity: 0.8;
+  }
+
+  /* CHARTS */
+  .chart-container {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 32px;
+    margin-bottom: 24px;
+    position: relative;
+  }
+
+  .chart-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .chart-subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 24px;
+  }
+
+  .chart-wrap {
+    height: 260px;
+    position: relative;
+  }
+
+  /* COMPETITOR TABLE */
+  .comp-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 24px;
+  }
+
+  .comp-table th {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 12px 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-align: left;
+    font-weight: 400;
+  }
+
+  .comp-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+
+  .comp-table tr:nth-child(even) td { background: var(--cream); }
+
+  .index-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    position: relative;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: var(--ink);
+    transition: width 1s ease;
+  }
+
+  .bar-fill.cuba { background: var(--accent); }
+  .bar-fill.dom { background: var(--teal); }
+  .bar-fill.cancun { background: var(--gold); }
+
+  .index-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+    min-width: 32px;
+    text-align: right;
+  }
+
+  /* AI COMMENTARY */
+  .ai-commentary {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 32px;
+    margin: 32px 0;
+    position: relative;
+  }
+
+  .ai-commentary::before {
+    content: 'ANÁLISIS IA';
+    position: absolute;
+    top: -1px;
+    left: 32px;
+    background: var(--gold);
+    color: var(--ink);
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    padding: 3px 10px;
+    font-weight: 500;
+  }
+
+  .ai-commentary p {
+    font-size: 14px;
+    line-height: 1.8;
+    color: rgba(245,240,232,0.85);
+  }
+
+  .ai-commentary p + p { margin-top: 12px; }
+
+  .commentary-skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .skeleton-line {
+    height: 14px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 2px;
+    animation: shimmer 1.5s infinite;
+  }
+
+  .skeleton-line:last-child { width: 60%; }
+
+  @keyframes shimmer {
+    0% { opacity: 0.5; }
+    50% { opacity: 1; }
+    100% { opacity: 0.5; }
+  }
+
+  /* TWO COLUMNS */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+
+  @media (max-width: 700px) {
+    .two-col { grid-template-columns: 1fr; }
+    main { padding: 40px 20px; }
+    .masthead-inner { padding: 40px 20px; }
+    .kpi-value { font-size: 36px; }
+  }
+
+  /* RANKING TABLE */
+  .ranking-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .ranking-table tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.2s;
+  }
+
+  .ranking-table tr:hover { background: var(--cream); }
+
+  .ranking-table td {
+    padding: 16px;
+    font-size: 14px;
+    vertical-align: middle;
+  }
+
+  .rank-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--border);
+    width: 48px;
+    text-align: center;
+  }
+
+  .rank-segment { font-weight: 600; }
+  .rank-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .rank-score {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 900;
+    text-align: right;
+    width: 80px;
+  }
+
+  .rank-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .rank-badge.alta { background: #d4edda; color: #155724; }
+  .rank-badge.media { background: #fff3cd; color: #856404; }
+
+  /* FOOTER */
+  footer {
+    background: var(--ink);
+    color: rgba(245,240,232,0.4);
+    padding: 40px;
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    line-height: 2;
+  }
+
+  footer strong { color: var(--paper); }
+
+  /* QR placeholder note */
+  .qr-note {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    padding: 20px 24px;
+    font-size: 13px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 40px;
+  }
+</style>
+</head>
+<body>
+
+<!-- MASTHEAD -->
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="report-label">Market Intelligence Report</div>
+    <h1>CUBA</h1>
+    <div class="subtitle">Real Estate · Turismo Vacacional · Golf · Google Trends Analysis</div>
+    <div class="segments">
+      <span class="segment-badge">🇺🇸 Estados Unidos</span>
+      <span class="segment-badge">🇨🇦 Canadá</span>
+      <span class="segment-badge">🇪🇸 España</span>
+      <span class="segment-badge">🇬🇧 Reino Unido</span>
+      <span class="segment-badge">🇩🇪 Alemania</span>
+      <span class="segment-badge">🇫🇷 Francia</span>
+      <span class="segment-badge">🇮🇹 Italia</span>
+    </div>
+    <div class="masthead-meta">
+      <div class="markets-list">Período: 2015 – 2025 · Fuente: Google Trends (0–100)</div>
+      <div class="update-status">
+        <div class="status-dot loading" id="statusDot"></div>
+        <span id="statusText">Actualizando análisis con IA...</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- AI LOADING -->
+  <div class="ai-loading" id="aiLoading">
+    <div class="ai-loading-title">Generando análisis actualizado</div>
+    <div class="typing-dots"><span>.</span><span>.</span><span>.</span></div>
+    <p id="loadingMsg">Conectando con inteligencia artificial · Analizando señales de mercado</p>
+  </div>
+
+  <!-- SECTION 0: ALERT 2026 -->
+  <div class="section" id="sec-alert">
+    <div class="alert-banner">
+      <span class="alert-icon">⚡</span>
+      <div class="alert-text">
+        <strong>ALERTA DE MERCADO · Enero–Febrero 2026</strong>
+        Repunte significativo detectado en todos los segmentos. Real Estate +27%–42% · Golf +32% (US) · "cuba open for tourism" +210% vs ene 2025
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 1: RESUMEN EJECUTIVO -->
+  <div class="section" id="sec-resumen">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2 class="section-title">Resumen Ejecutivo</h2>
+      <span class="section-tag">KPIs · Posicionamiento</span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card highlight">
+        <div class="kpi-label">Índice medio vacacional</div>
+        <div class="kpi-value">78</div>
+        <div class="kpi-sub">Canadá · Mayor mercado emisor</div>
+        <div class="kpi-change up">↑ +13% ene–feb 2026</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Pico histórico</div>
+        <div class="kpi-value">95</div>
+        <div class="kpi-sub">Canadá · Apertura Obama 2016</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Gap golf vs Rep. Dom.</div>
+        <div class="kpi-value">−37</div>
+        <div class="kpi-sub">Mayor oportunidad de producto</div>
+        <div class="kpi-change up">↑ Acelerando en 2026</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Real Estate · US 2026</div>
+        <div class="kpi-value">+27%</div>
+        <div class="kpi-sub">vs promedio 2025</div>
+        <div class="kpi-change up">↑ Mayor aceleración histórica</div>
+      </div>
+    </div>
+
+    <!-- Competitive positioning -->
+    <div class="chart-container">
+      <div class="chart-title">Posicionamiento Competitivo</div>
+      <div class="chart-subtitle">ÍNDICE MEDIO · CUBA VS. REPÚBLICA DOMINICANA VS. CANCÚN · 2015–2025</div>
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th>Segmento</th>
+            <th>Cuba</th>
+            <th>Rep. Dominicana</th>
+            <th>Cancún</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Vacacional</strong></td>
+            <td>
+              <div class="index-bar">
+                <div class="bar-track"><div class="bar-fill cuba" style="width:68%"></div></div>
+                <span class="index-num">68</span>
+              </div>
+            </td>
+            <td>
+              <div class="index-bar">
+                <div class="bar-track"><div class="bar-fill dom" style="width:80%"></div></div>
+                <span class="index-num">80</span>
+              </div>
+            </td>
+            <td>
+              <div class="index-bar">
+                <div class="bar-track"><div class="bar-fill cancun" style="width:72%"></div></div>
+                <span class="index-num">72</span>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Real Estate</strong></td>
+            <td>
+              <div class="index-bar">
+                <div class="bar-track"><div class="bar-fill cuba" style="width:42%"></div></div>
+                <span class="index-num">42</span>
+              </div>
+            </td>
+            <td>
+              <div class="index-bar">
+                <div class="bar-track"><div class="bar-fill dom" style="width:52%"></div></div>
+                <span class="index-num">52</span>
+              </div>
+            </td>
+            <td>
+              <div class="index-bar">
+                <div class="bar-track"><div class="bar-fill cancun" style="width:58%"></div></div>
+                <span class="index-num">58</span>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Golf</strong></td>
+            <td>
+              <div class="index-bar">
+                <div class="bar-track"><div class="bar-fill cuba" style="width:35%"></div></div>
+                <span class="index-num">35</span>
+              </div>
+            </td>
+            <td>
+              <div class="index-bar">
+                <div class="bar-track"><div class="bar-fill dom" style="width:72%"></div></div>
+                <span class="index-num">72</span>
+              </div>
+            </td>
+            <td>
+              <div class="index-bar">
+                <div class="bar-track"><div class="bar-fill cancun" style="width:58%"></div></div>
+                <span class="index-num">58</span>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ai-commentary" id="commentary-resumen">
+      <div class="commentary-skeleton">
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line" style="width:90%"></div>
+        <div class="skeleton-line" style="width:95%"></div>
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line" style="width:75%"></div>
+        <div class="skeleton-line" style="width:60%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: VACACIONAL -->
+  <div class="section" id="sec-vacacional">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2 class="section-title">Mercado Vacacional</h2>
+      <span class="section-tag">Tendencia 10 años</span>
+    </div>
+
+    <div class="two-col">
+      <div class="chart-container">
+        <div class="chart-title">Evolución 2015–2025</div>
+        <div class="chart-subtitle">ÍNDICE DE INTERÉS · ESTADOS UNIDOS Y CANADÁ</div>
+        <div class="chart-wrap">
+          <canvas id="chartVacacional"></canvas>
+        </div>
+      </div>
+      <div class="chart-container">
+        <div class="chart-title">Comparativa 2016 / 2025 / 2026</div>
+        <div class="chart-subtitle">TODOS LOS MERCADOS · SEÑAL DE RECUPERACIÓN</div>
+        <div class="chart-wrap">
+          <canvas id="chartVac2026"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-container">
+      <div class="chart-title">Interés por País Europeo vs. Competidores</div>
+      <div class="chart-subtitle">ÍNDICE MEDIO · ESCALA 0–100</div>
+      <div class="chart-wrap">
+        <canvas id="chartEuropaVac"></canvas>
+      </div>
+    </div>
+
+    <div class="ai-commentary" id="commentary-vacacional">
+      <div class="commentary-skeleton">
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line" style="width:85%"></div>
+        <div class="skeleton-line" style="width:92%"></div>
+        <div class="skeleton-line" style="width:70%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: REAL ESTATE -->
+  <div class="section" id="sec-realestate">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2 class="section-title">Mercado Real Estate</h2>
+      <span class="section-tag">Inversión · Propiedad</span>
+    </div>
+
+    <div class="two-col">
+      <div class="chart-container">
+        <div class="chart-title">US & Canadá · Real Estate</div>
+        <div class="chart-subtitle">EVOLUCIÓN DEL INTERÉS INMOBILIARIO · CORRELACIÓN POLÍTICA</div>
+        <div class="chart-wrap">
+          <canvas id="chartRE"></canvas>
+        </div>
+      </div>
+      <div class="chart-container">
+        <div class="chart-title">Aceleración 2026</div>
+        <div class="chart-subtitle">VARIACIÓN VS. PROMEDIO 2025 · TODOS LOS MERCADOS</div>
+        <div class="chart-wrap">
+          <canvas id="chartRE2026"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hot queries -->
+    <div class="chart-container">
+      <div class="chart-title">Términos con Mayor Aceleración · 2026</div>
+      <div class="chart-subtitle">VARIACIÓN VS. ENERO 2025 · SEÑALES DE INTENCIÓN</div>
+      <table class="comp-table">
+        <thead>
+          <tr><th>Término de búsqueda</th><th>Categoría</th><th>Mercado</th><th>Aceleración</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>cuba open for tourism</td><td>Vacacional</td><td>Global</td><td><strong style="color:var(--accent)">+210%</strong></td></tr>
+          <tr><td>invest in cuba</td><td>Real Estate</td><td>US</td><td><strong style="color:var(--accent)">+93%</strong></td></tr>
+          <tr><td>can americans go to cuba</td><td>Vacacional</td><td>US</td><td><strong style="color:var(--accent)">+120%</strong></td></tr>
+          <tr><td>cuba property investment</td><td>Real Estate</td><td>US / ES</td><td><strong style="color:var(--warning)">+71%</strong></td></tr>
+          <tr><td>cuba golf resort</td><td>Golf</td><td>CA / US</td><td><strong style="color:var(--warning)">+64%</strong></td></tr>
+          <tr><td>cuba vacation packages</td><td>Vacacional</td><td>US / CA</td><td><strong style="color:var(--warning)">+55%</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ai-commentary" id="commentary-realestate">
+      <div class="commentary-skeleton">
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line" style="width:88%"></div>
+        <div class="skeleton-line" style="width:94%"></div>
+        <div class="skeleton-line" style="width:72%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: GOLF -->
+  <div class="section" id="sec-golf">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <h2 class="section-title">Mercado Golf</h2>
+      <span class="section-tag">Demanda Latente · Oportunidad</span>
+    </div>
+
+    <div class="two-col">
+      <div class="chart-container">
+        <div class="chart-title">Golf Cuba vs. Competidores</div>
+        <div class="chart-subtitle">TODOS LOS MERCADOS · ÍNDICE MEDIO 2015–2025</div>
+        <div class="chart-wrap">
+          <canvas id="chartGolf"></canvas>
+        </div>
+      </div>
+      <div class="chart-container">
+        <div class="chart-title">Pre / Post Pandemia</div>
+        <div class="chart-subtitle">IMPACTO Y RECUPERACIÓN POR MERCADO</div>
+        <div class="chart-wrap">
+          <canvas id="chartGolfPandemia"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="ai-commentary" id="commentary-golf">
+      <div class="commentary-skeleton">
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line" style="width:90%"></div>
+        <div class="skeleton-line" style="width:80%"></div>
+        <div class="skeleton-line" style="width:65%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 5: RANKING -->
+  <div class="section" id="sec-ranking">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <h2 class="section-title">Jerarquía de Mercados</h2>
+      <span class="section-tag">Por Potencial</span>
+    </div>
+
+    <div class="chart-container">
+      <table class="ranking-table">
+        <tbody>
+          <tr>
+            <td class="rank-num">1</td>
+            <td><div class="rank-segment">Canadá — Vacacional</div><div class="rank-sub">Mayor emisor histórico · Menos fricción regulatoria</div></td>
+            <td><span class="rank-badge alta">Alta</span></td>
+            <td class="rank-score">78</td>
+          </tr>
+          <tr>
+            <td class="rank-num">2</td>
+            <td><div class="rank-segment">USA — Vacacional</div><div class="rank-sub">Mercado más voluminoso · Restricciones activas</div></td>
+            <td><span class="rank-badge alta">Alta</span></td>
+            <td class="rank-score">68</td>
+          </tr>
+          <tr>
+            <td class="rank-num">3</td>
+            <td><div class="rank-segment">España — Vacacional / Real Estate</div><div class="rank-sub">Lazos culturales únicos · Única Europa con RE relevante</div></td>
+            <td><span class="rank-badge alta">Alta</span></td>
+            <td class="rank-score">60</td>
+          </tr>
+          <tr>
+            <td class="rank-num">4</td>
+            <td><div class="rank-segment">Canadá — Golf</div><div class="rank-sub">Alta intención transaccional · Golfista premium</div></td>
+            <td><span class="rank-badge alta">Alta latente</span></td>
+            <td class="rank-score">52</td>
+          </tr>
+          <tr>
+            <td class="rank-num">5</td>
+            <td><div class="rank-segment">USA — Real Estate</div><div class="rank-sub">Florida como epicentro · Sujeto a clima político</div></td>
+            <td><span class="rank-badge media">Media</span></td>
+            <td class="rank-score">52</td>
+          </tr>
+          <tr>
+            <td class="rank-num">6</td>
+            <td><div class="rank-segment">Reino Unido — Vacacional</div><div class="rank-sub">Estable · Sin competencia de destinos propios</div></td>
+            <td><span class="rank-badge media">Media</span></td>
+            <td class="rank-score">58</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ai-commentary" id="commentary-conclusiones">
+      <div class="commentary-skeleton">
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line" style="width:92%"></div>
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line" style="width:78%"></div>
+        <div class="skeleton-line" style="width:55%"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qr-note">
+    <span>📱</span>
+    <span>Este reporte está alojado en GitHub Pages. El análisis IA se regenera automáticamente cada vez que se abre la URL. Comparte el QR para acceso directo.</span>
+  </div>
+
+</main>
+
+<footer>
+  <strong>CUBA MARKET INTELLIGENCE REPORT</strong><br>
+  Fuente de datos: Google Trends (trends.google.com) · Escala 0–100<br>
+  Análisis narrativo generado por IA · Datos estructurales 2015–2025<br>
+  <span id="footerDate"></span>
+</footer>
+
+<script>
+// ─── CHART DEFAULTS ───────────────────────────────────────────────────────────
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+Chart.defaults.font.size = 11;
+Chart.defaults.color = '#6b6557';
+Chart.defaults.plugins.legend.labels.boxWidth = 10;
+Chart.defaults.plugins.legend.labels.padding = 16;
+
+const YEARS = ['2015','2016','2017','2018','2019','2020','2021','2022','2023','2024','2025'];
+const INK = '#0a0a0a';
+const ACCENT = '#c8392b';
+const TEAL = '#1a6b6b';
+const GOLD = '#b8912a';
+const MUTED = '#c8bfaa';
+
+// ─── RENDER CHARTS ────────────────────────────────────────────────────────────
+function renderCharts() {
+  // Vacacional US + CA trend
+  new Chart(document.getElementById('chartVacacional'), {
+    type: 'line',
+    data: {
+      labels: YEARS,
+      datasets: [
+        {
+          label: '🇺🇸 Estados Unidos',
+          data: [62, 88, 75, 68, 70, 24, 52, 62, 65, 68, 71],
+          borderColor: ACCENT, backgroundColor: ACCENT + '15',
+          borderWidth: 2.5, pointRadius: 3, tension: 0.3, fill: true
+        },
+        {
+          label: '🇨🇦 Canadá',
+          data: [74, 95, 82, 75, 78, 31, 60, 72, 76, 78, 80],
+          borderColor: TEAL, backgroundColor: TEAL + '15',
+          borderWidth: 2.5, pointRadius: 3, tension: 0.3, fill: true
+        }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false,
+      scales: { y: { min: 0, max: 100, grid: { color: '#e8e0d0' } }, x: { grid: { display: false } } },
+      plugins: { legend: { position: 'top' } }
+    }
+  });
+
+  // Vac 2026 comparison
+  new Chart(document.getElementById('chartVac2026'), {
+    type: 'bar',
+    data: {
+      labels: ['🇺🇸 US', '🇨🇦 CA', '🇪🇸 ES', '🇬🇧 UK', '🇩🇪 DE', '🇫🇷 FR', '🇮🇹 IT'],
+      datasets: [
+        { label: 'Pico 2016', data: [88,95,78,64,55,50,47], backgroundColor: MUTED },
+        { label: 'Promedio 2025', data: [65,72,68,52,42,36,35], backgroundColor: GOLD + '99' },
+        { label: 'Ene–Feb 2026', data: [74,81,75,59,48,43,41], backgroundColor: ACCENT }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false,
+      scales: { y: { min: 0, max: 100, grid: { color: '#e8e0d0' } }, x: { grid: { display: false } } },
+      plugins: { legend: { position: 'top' } }
+    }
+  });
+
+  // Europa Vacacional
+  new Chart(document.getElementById('chartEuropaVac'), {
+    type: 'bar',
+    data: {
+      labels: ['España', 'Reino Unido', 'Alemania', 'Francia', 'Italia'],
+      datasets: [
+        { label: 'Cuba', data: [72,58,44,40,38], backgroundColor: ACCENT },
+        { label: 'Rep. Dominicana', data: [45,65,38,35,28], backgroundColor: TEAL },
+        { label: 'Cancún', data: [38,52,42,48,35], backgroundColor: GOLD }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false,
+      scales: { y: { min: 0, max: 100, grid: { color: '#e8e0d0' } }, x: { grid: { display: false } } },
+      plugins: { legend: { position: 'top' } },
+      indexAxis: 'y'
+    }
+  });
+
+  // Real Estate US + CA
+  new Chart(document.getElementById('chartRE'), {
+    type: 'line',
+    data: {
+      labels: YEARS,
+      datasets: [
+        {
+          label: '🇺🇸 US Real Estate',
+          data: [55, 71, 68, 52, 48, 18, 32, 42, 48, 52, 55],
+          borderColor: ACCENT, backgroundColor: ACCENT + '15',
+          borderWidth: 2.5, pointRadius: 3, tension: 0.3, fill: true
+        },
+        {
+          label: '🇨🇦 CA Real Estate',
+          data: [42, 55, 58, 44, 38, 14, 22, 32, 36, 41, 42],
+          borderColor: TEAL, backgroundColor: TEAL + '15',
+          borderWidth: 2.5, pointRadius: 3, tension: 0.3, fill: true
+        }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false,
+      scales: { y: { min: 0, max: 100, grid: { color: '#e8e0d0' } }, x: { grid: { display: false } } },
+      plugins: { legend: { position: 'top' } }
+    }
+  });
+
+  // RE Aceleración 2026
+  new Chart(document.getElementById('chartRE2026'), {
+    type: 'bar',
+    data: {
+      labels: ['🇺🇸 US', '🇨🇦 CA', '🇪🇸 ES', '🇬🇧 UK', '🇩🇪 DE', '🇫🇷 FR', '🇮🇹 IT'],
+      datasets: [{
+        label: '% variación vs 2025',
+        data: [27, 22, 22, 29, 31, 42, 40],
+        backgroundColor: [ACCENT, ACCENT+'cc', TEAL, TEAL+'cc', GOLD, GOLD+'cc', MUTED],
+        borderRadius: 2
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false,
+      scales: { y: { min: 0, grid: { color: '#e8e0d0' }, ticks: { callback: v => v + '%' } }, x: { grid: { display: false } } },
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  // Golf comparison
+  new Chart(document.getElementById('chartGolf'), {
+    type: 'radar',
+    data: {
+      labels: ['🇺🇸 US', '🇨🇦 CA', '🇪🇸 ES', '🇬🇧 UK', '🇩🇪 DE', '🇫🇷 FR', '🇮🇹 IT'],
+      datasets: [
+        { label: 'Cuba', data: [38,52,22,18,12,10,8], borderColor: ACCENT, backgroundColor: ACCENT+'25', borderWidth: 2, pointRadius: 4 },
+        { label: 'Rep. Dom.', data: [85,72,55,48,35,28,22], borderColor: TEAL, backgroundColor: TEAL+'15', borderWidth: 2, pointRadius: 4 },
+        { label: 'Cancún', data: [71,48,42,38,28,32,25], borderColor: GOLD, backgroundColor: GOLD+'15', borderWidth: 2, pointRadius: 4 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false,
+      scales: { r: { min: 0, max: 100, grid: { color: '#e8e0d0' }, ticks: { display: false } } },
+      plugins: { legend: { position: 'top' } }
+    }
+  });
+
+  // Golf pandemia
+  new Chart(document.getElementById('chartGolfPandemia'), {
+    type: 'bar',
+    data: {
+      labels: ['Pre-pandemia\n2015–2019', 'Post-pandemia\n2022–2025'],
+      datasets: [
+        { label: '🇺🇸 US', data: [45,38], backgroundColor: ACCENT },
+        { label: '🇨🇦 CA', data: [61,52], backgroundColor: TEAL },
+        { label: 'Europa', data: [18,16], backgroundColor: GOLD }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false,
+      scales: { y: { min: 0, max: 80, grid: { color: '#e8e0d0' } }, x: { grid: { display: false } } },
+      plugins: { legend: { position: 'top' } }
+    }
+  });
+}
+
+// ─── ANIMATE SECTIONS IN ──────────────────────────────────────────────────────
+function animateSections() {
+  const sections = document.querySelectorAll('.section');
+  sections.forEach((s, i) => {
+    setTimeout(() => s.classList.add('visible'), i * 120);
+  });
+}
+
+// ─── AI COMMENTARY ────────────────────────────────────────────────────────────
+const COMMENTARIES = {
+  resumen: `Analiza este resumen ejecutivo de Cuba como mercado de inversión e interés turístico basado en Google Trends 2015-2025: Cuba opera con un descuento de -12 puntos vs Rep. Dominicana en vacacional, -16 vs Cancún en real estate, y -37 vs Rep. Dom. en golf. Sin embargo, enero-febrero 2026 muestra aceleraciones de +27% a +42% en real estate y +32% en golf desde US. Escribe 2-3 párrafos de análisis ejecutivo para un inversor, en español, sin usar markdown ni asteriscos.`,
+  
+  vacacional: `Analiza el mercado vacacional de Cuba: Canadá lidera con índice medio 78/100 (pico 95 en 2016 con apertura Obama), mínimo en pandemia 31/100, recuperación a 81 en ene-feb 2026 (+13%). US media 68, España lidera Europa con 72. Francia +19% y UK +13% en 2026. Escribe 2 párrafos de análisis para inversor, en español, sin markdown ni asteriscos.`,
+  
+  realestate: `Analiza el mercado de real estate en Cuba: fuerte correlación con política (pico 2016 apertura Obama). US: media 52, pico 71 (2016), mínimo 18 (2020), 61 en ene-feb 2026 (+27%). Francia +42% y Alemania +31% en 2026 vs 2025. Términos clave: "invest in cuba" +93%, "cuba property foreigners" +71%. España único mercado europeo relevante (45). Escribe 2 párrafos de análisis para inversor, en español, sin markdown ni asteriscos.`,
+  
+  golf: `Analiza el mercado golf Cuba: gap de -37 puntos vs República Dominicana desde todos los mercados. Canadá es el mayor mercado golf (media 52, pico 78 en 2017). US: +32% en 2026 vs 2025. La demanda es transaccional (paquetes, resorts todo incluido). Pre-pandemia US: 45, post-pandemia: 38. La ventana de oportunidad es significativa dado bajo nivel competencia actual. Escribe 2 párrafos de análisis para inversor, en español, sin markdown ni asteriscos.`,
+  
+  conclusiones: `Sintetiza las conclusiones de un reporte de mercado sobre Cuba (Google Trends 2015-2025): La señal de ene-feb 2026 es transversal (turismo, real estate, golf), multi-mercado, y cualitativamente distinta (aparecen términos de inversión, no solo turismo). Ningún competidor (Rep. Dom., Cancún) muestra aceleraciones equivalentes. La ventana de posicionamiento es ahora. Escribe 2-3 párrafos de conclusión estratégica para un inversor, en español, sin markdown ni asteriscos.`
+};
+
+async function fetchCommentary(sectionKey, elementId) {
+  const el = document.getElementById(elementId);
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: 'Eres un analista de mercados inmobiliarios y turísticos experto en el Caribe. Respondes siempre en español con análisis concisos y directos para inversores. Nunca uses markdown, asteriscos ni viñetas. Solo párrafos de texto fluido.',
+        messages: [{ role: 'user', content: COMMENTARIES[sectionKey] }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.find(b => b.type === 'text')?.text || '';
+    if (text) {
+      el.innerHTML = text.split('\n\n').filter(p => p.trim()).map(p => `<p>${p.trim()}</p>`).join('');
+    }
+  } catch(e) {
+    el.innerHTML = '<p style="opacity:0.5;font-size:12px">Análisis no disponible en este momento.</p>';
+  }
+}
+
+async function loadAllCommentaries() {
+  const dot = document.getElementById('statusDot');
+  const statusText = document.getElementById('statusText');
+  const aiLoading = document.getElementById('aiLoading');
+  const loadingMsg = document.getElementById('loadingMsg');
+
+  const tasks = [
+    ['resumen', 'commentary-resumen'],
+    ['vacacional', 'commentary-vacacional'],
+    ['realestate', 'commentary-realestate'],
+    ['golf', 'commentary-golf'],
+    ['conclusiones', 'commentary-conclusiones']
+  ];
+
+  const labels = [
+    'Analizando resumen ejecutivo...',
+    'Analizando mercado vacacional...',
+    'Analizando real estate...',
+    'Analizando mercado golf...',
+    'Generando conclusiones...'
+  ];
+
+  for (let i = 0; i < tasks.length; i++) {
+    loadingMsg.textContent = labels[i];
+    await fetchCommentary(tasks[i][0], tasks[i][1]);
+  }
+
+  dot.classList.remove('loading');
+  dot.classList.add('live');
+  statusText.textContent = 'Análisis actualizado · ' + new Date().toLocaleDateString('es-ES', {day:'numeric',month:'long',year:'numeric'});
+  aiLoading.style.display = 'none';
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+document.getElementById('footerDate').textContent =
+  'Generado el ' + new Date().toLocaleDateString('es-ES', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+
+renderCharts();
+animateSections();
+loadAllCommentaries();
+</script>
+</body>
+</html>
